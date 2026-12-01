@@ -9,7 +9,8 @@
         "october/rain": "^4.4",
         "laravel/framework": "^12.0",
         "lovata/oc-toolbox-plugin": "^1.30",
-        "lovata/oc-shopaholic-plugin": "^1.28"
+        "lovata/oc-shopaholic-plugin": "^1.28",
+        "maatwebsite/excel": "^4.0"
     },
     "require-dev": {
         "phpunit/phpunit": "^8.5|^9.0",
