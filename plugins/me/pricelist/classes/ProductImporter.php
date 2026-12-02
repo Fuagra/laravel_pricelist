@@ -196,45 +196,50 @@ class ProductImporter
 	// ──────────────────────────────────────────────
 
 	protected function loadMapsOnce(): void
-	{
-		if ($this->bMapsLoaded) {
-			return;
-		}
+    {
+        if ($this->bMapsLoaded) {
+            return;
+        }
 
-		$this->arProductMap = Product::withTrashed()
-			->whereNotNull('external_id')
-			->get(['id', 'external_id', 'name', 'category_id', 'deleted_at'])
-			->keyBy('external_id')
-			->map(fn ($obModel) => [
-				'id' => $obModel->id,
-				'name' => $obModel->name,
-				'category_id' => $obModel->category_id,
-				'trashed' => !is_null($obModel->deleted_at),
-			])
-			->all();
+        Product::withTrashed()
+            ->whereNotNull('external_id')
+            ->select('id', 'external_id', 'name', 'category_id', 'deleted_at')
+            ->chunk(500, function ($obModels) {
+                foreach ($obModels as $obModel) {
+                    $this->arProductMap[$obModel->external_id] = [
+                        'id'          => $obModel->id,
+                        'name'        => $obModel->name,
+                        'category_id' => $obModel->category_id,
+                        'trashed'     => !is_null($obModel->deleted_at),
+                    ];
+                }
+            });
 
-		$this->arOfferMap = Offer::withTrashed()
-			->whereNotNull('external_id')
-			->get(['id', 'external_id', 'quantity', 'deleted_at'])
-			->keyBy('external_id')
-			->map(fn ($obModel) => [
-				'id' => $obModel->id,
-				'quantity' => $obModel->quantity,
-				'trashed' => !is_null($obModel->deleted_at),
-			])
-			->all();
+        Offer::withTrashed()
+            ->whereNotNull('external_id')
+            ->select('id', 'external_id', 'quantity', 'deleted_at')
+            ->chunk(500, function ($obModels) {
+                foreach ($obModels as $obModel) {
+                    $this->arOfferMap[$obModel->external_id] = [
+                        'id'       => $obModel->id,
+                        'quantity' => $obModel->quantity,
+                        'trashed'  => !is_null($obModel->deleted_at),
+                    ];
+                }
+            });
 
-		$arOfferIDs = array_column($this->arOfferMap, 'id');
+        $arOfferIDs = array_column($this->arOfferMap, 'id');
 
-		$this->arPriceMap = !empty($arOfferIDs)
-			? Price::whereIn('item_id', $arOfferIDs)
-				->get(['item_id', 'price_type_id', 'price'])
-				->mapWithKeys(fn ($obModel) => [
-					$obModel->item_id.'|'.($obModel->price_type_id ?: '0') => (float) $obModel->price,
-				])
-				->all()
-			: [];
+        if (!empty($arOfferIDs)) {
+            Price::whereIn('item_id', $arOfferIDs)
+                ->select('item_id', 'price_type_id', 'price')
+                ->chunk(1000, function ($obModels) {
+                    foreach ($obModels as $obModel) {
+                        $this->arPriceMap[$obModel->item_id.'|'.($obModel->price_type_id ?: '0')] = (float) $obModel->price;
+                    }
+                });
+        }
 
-		$this->bMapsLoaded = true;
-	}
+        $this->bMapsLoaded = true;
+    }
 }

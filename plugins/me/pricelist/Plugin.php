@@ -80,4 +80,20 @@ class Plugin extends PluginBase
             ],
         ];
     }
+	
+	/**
+     * registerSchedule used by cron.
+     */
+	public function registerSchedule($schedule)
+    {
+        $sFile = storage_path('storage/app/pricelist/test.xlsx');
+
+        $schedule->command('import:price', [$sFile])
+            ->dailyAt('03:00')
+            ->withoutOverlapping()
+            ->when(function () use ($sFile) {
+                return file_exists($sFile);
+            })
+            ->sendOutputTo(storage_path('logs/pricelist_import_console.log'));
+    }
 }
