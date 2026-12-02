@@ -1,1 +1,4 @@
 v1.0.1: First version of Pricelist
+v1.0.2:
+    - 'Seed price types: opt1/opt2/opt3'
+    - seed_price_types.php
