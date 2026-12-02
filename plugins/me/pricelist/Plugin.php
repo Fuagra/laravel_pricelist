@@ -13,23 +13,20 @@ class Plugin extends PluginBase
     /**
      * pluginDetails about this plugin.
      */
-    public function pluginDetails()
+     public function pluginDetails()
     {
         return [
-            'name' => 'Pricelist',
-            'description' => 'No description provided yet...',
-            'author' => 'Me',
-            'icon' => 'ph ph-leaf'
+            'name'        => 'Pricelist',
+            'description' => 'Импорт прайс-листа в Shopaholic',
+            'author'      => 'Me',
+            'icon'        => 'icon-leaf',
         ];
     }
 
-    /**
-     * register method, called when the plugin is first registered.
-     */
     public function register()
-    {
-        //
-    }
+	{
+		$this->registerConsoleCommand('import:price', \Me\Pricelist\Console\ImportPrice::class);
+	}
 
     /**
      * boot method, called right before the request route.
